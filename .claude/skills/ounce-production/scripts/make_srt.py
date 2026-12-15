@@ -49,6 +49,43 @@ def chunk(words, max_words):
     return out
 
 
+def detect_pauses(audio, noise="-35dB", min_len=0.12):
+    """Return [(start, end)] of pauses in the recording, using ffmpeg silencedetect."""
+    import subprocess
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", audio, "-af",
+                        f"silencedetect=noise={noise}:d={min_len}", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    starts = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", r.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", r.stderr)]
+    return list(zip(starts, ends))
+
+
+def snap_to_pauses(spans, pauses, total, window=1.5):
+    """Move each boundary between captions to the nearest unused pause (in order)."""
+    if not pauses:
+        return spans
+    j = 0
+    for k in range(len(spans) - 1):
+        b = spans[k][1]
+        best = None
+        for i in range(j, len(pauses)):
+            mid = (pauses[i][0] + pauses[i][1]) / 2
+            if mid - b > window:
+                break
+            if abs(mid - b) <= window and (best is None or abs(mid - b) < abs(sum(pauses[best]) / 2 - b)):
+                best = i
+        if best is not None:
+            spans[k][1] = pauses[best][0]
+            spans[k + 1][0] = pauses[best][1]
+            j = best + 1
+    spans[0][0] = 0.0
+    spans[-1][1] = min(spans[-1][1], total) if spans[-1][1] > spans[-1][0] else total
+    for s in spans:  # never let a caption collapse
+        if s[1] - s[0] < 0.3:
+            s[1] = s[0] + 0.3
+    return spans
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("voiceover")
@@ -56,9 +93,15 @@ def main():
     ap.add_argument("--wps", type=float, default=2.2, help="words per second (default 2.2)")
     ap.add_argument("--total", type=float, help="measured audio length in seconds; rescales timing")
     ap.add_argument("--gap", type=float, default=0.3, help="pause between voiceover lines (s)")
+    ap.add_argument("--audio", help="recorded voiceover (mp3/wav): sets --total from it and snaps caption breaks to real pauses (needs ffmpeg)")
     ap.add_argument("--max-words", type=int, default=7)
     ap.add_argument("--min-dur", type=float, default=0.8)
     a = ap.parse_args()
+    if a.audio and not a.total:
+        import subprocess
+        a.total = float(subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", a.audio],
+            capture_output=True, text=True, check=True).stdout.strip())
 
     lines = []
     with open(a.voiceover, encoding="utf-8") as f:
@@ -82,12 +125,17 @@ def main():
     est = sum(durs) + sum(gaps)
     scale = (a.total / est) if a.total else 1.0
 
+    spans = []
     t = 0.0
+    for d, g in zip(durs, gaps):
+        spans.append([t, t + d * scale])
+        t = spans[-1][1] + g * scale
+    if a.audio:
+        spans = snap_to_pauses(spans, detect_pauses(a.audio), t)
+        t = spans[-1][1]
     out = []
-    for i, ((p, _), d, g) in enumerate(zip(caps, durs, gaps), 1):
-        start, end = t, t + d * scale
+    for i, ((p, _), (start, end)) in enumerate(zip(caps, spans), 1):
         out.append(f"{i}\n{fmt(start)} --> {fmt(end)}\n{' '.join(p)}\n")
-        t = end + g * scale
     with open(a.out, "w", encoding="utf-8") as f:
         f.write("\n".join(out))
     words = sum(len(l) for l in lines)
