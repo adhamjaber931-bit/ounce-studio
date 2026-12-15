@@ -1,0 +1,13 @@
+[
+ {"file": "s01-hook.png", "type": "hook", "text": "الذهب =", "gold": "جريمة؟", "sub": "أمريكا 1933", "step": 1},
+ {"file": "s02-eo6102.png", "type": "big", "value": "EO 6102", "label": "سلّم ذهبك للبنك", "step": 2},
+ {"file": "s03a-fine.png", "type": "big", "value": "$10,000", "label": "غرامة", "step": 3},
+ {"file": "s03b-prison.png", "type": "big", "value": "10", "label": "سنوات سجن", "step": 3},
+ {"file": "s04-question.png", "type": "question", "step": 4},
+ {"file": "s05-price.png", "type": "big", "value": "$20.67", "label": "للأونصة", "step": 5},
+ {"file": "s06-1934.png", "type": "big", "value": "1934", "label": "بعد أقل من سنة", "step": 6},
+ {"file": "s07a-bars.png", "type": "bars", "a": ["1933", 20.67, "$20.67"], "b": ["1934", 35, "$35"], "badge": "+69%", "step": 7},
+ {"file": "s07b-timeline.png", "type": "timeline", "from": "1933", "to": "1974", "label": "41 سنة بلا ذهب", "step": 7},
+ {"file": "s08-cta.png", "type": "choice", "text": "يتكرر اليوم؟", "options": ["نعم", "لا"], "step": 8},
+ {"file": "thumbnail.png", "type": "thumb", "text": "ممنوع!", "stamp": "1933"}
+]
