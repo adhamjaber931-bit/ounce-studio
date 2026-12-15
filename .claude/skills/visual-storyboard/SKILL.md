@@ -8,6 +8,9 @@ description: "Create the visual plan for an Ounce | أونصة video: per-scene 
 اقرأ `CHANNEL_PROFILE.md` (القسم 5: الهوية البصرية). المدخل: `04-scenes.md` أو السيناريو.
 فكرة مستلهمة من visual-brief-generator (marcosmodly/marketing-skill، MIT) ومكيّفة للقناة.
 
+## أداة البطاقات (مجانية)
+`python3 scripts/make_cards.py cards.json -o visuals` تصنع بطاقات 1080×1920 بهوية القناة (hook, big, question, bars, timeline, choice, thumb) من ملف `cards.json` في مجلد الإنتاج. الخط الافتراضي DejaVu؛ لخط أجمل ضع مسار ملف TTF في `OUNCE_FONT`. كل رقم في البطاقات يجب أن يكون من جدول الادعاءات.
+
 ## قواعد بصرية للقناة
 - 9:16 (1080×1920) لـ Shorts، 16:9 (1920×1080) للطويل. منطقة آمنة: لا نص في أعلى 12% وأسفل 20% من Shorts (واجهة يوتيوب).
 - **الإطار الأول = الـ Hook مكتوباً بخط كبير** فوق صورة قوية، لا إطار أسود ولا fade-in.
