@@ -60,30 +60,74 @@ def detect_pauses(audio, noise="-35dB", min_len=0.12):
     return list(zip(starts, ends))
 
 
-def snap_to_pauses(spans, pauses, total, window=1.5):
-    """Move each boundary between captions to the nearest unused pause (in order)."""
-    if not pauses:
+def snap_to_pauses(spans, pauses, total, weights=None, no_pause_cost=0.6, unused_cost=1.5):
+    """Align caption boundaries to real pauses with a global, order-preserving match.
+
+    Dynamic programming over (pause i, boundary k): each boundary either takes the
+    next pause (cost = distance to its estimate) or takes none (fixed cost, e.g. a
+    mid-sentence split). Unused pauses cost unused_cost * their length, so long
+    pauses are rarely skipped. Unmatched boundaries are interpolated by weight.
+    """
+    K = len(spans) - 1
+    if not pauses or K <= 0:
         return spans
-    j = 0
-    for k in range(len(spans) - 1):
-        b = spans[k][1]
-        best = None
-        for i in range(j, len(pauses)):
-            mid = (pauses[i][0] + pauses[i][1]) / 2
-            if mid - b > window:
-                break
-            if abs(mid - b) <= window and (best is None or abs(mid - b) < abs(sum(pauses[best]) / 2 - b)):
-                best = i
-        if best is not None:
-            spans[k][1] = pauses[best][0]
-            spans[k + 1][0] = pauses[best][1]
-            j = best + 1
-    spans[0][0] = 0.0
-    spans[-1][1] = min(spans[-1][1], total) if spans[-1][1] > spans[-1][0] else total
-    for s in spans:  # never let a caption collapse
-        if s[1] - s[0] < 0.3:
-            s[1] = s[0] + 0.3
-    return spans
+    est = [s[1] for s in spans[:-1]]
+    mids = [(a + b) / 2 for a, b in pauses]
+    P = len(pauses)
+    INF = float("inf")
+    dp = [[INF] * (K + 1) for _ in range(P + 1)]
+    bk = [[None] * (K + 1) for _ in range(P + 1)]
+    dp[0][0] = 0.0
+    for i in range(P + 1):
+        for k in range(K + 1):
+            c = dp[i][k]
+            if c == INF:
+                continue
+            if i < P:  # skip pause i
+                v = c + unused_cost * (pauses[i][1] - pauses[i][0])
+                if v < dp[i + 1][k]:
+                    dp[i + 1][k], bk[i + 1][k] = v, (i, k, None)
+            if k < K:  # boundary k without a pause
+                v = c + no_pause_cost
+                if v < dp[i][k + 1]:
+                    dp[i][k + 1], bk[i][k + 1] = v, (i, k, None)
+            if i < P and k < K:  # boundary k at pause i
+                v = c + abs(mids[i] - est[k])
+                if v < dp[i + 1][k + 1]:
+                    dp[i + 1][k + 1], bk[i + 1][k + 1] = v, (i, k, i)
+    match = [None] * K
+    i, k = P, K
+    while (i, k) != (0, 0):
+        pi, pk, used = bk[i][k]
+        if used is not None:
+            match[pk] = used
+        i, k = pi, pk
+    # boundary times: (end of caption k, start of caption k+1)
+    bounds = [(pauses[m][0], pauses[m][1]) if m is not None else None for m in match]
+    w = weights or [1.0] * len(spans)
+    k = 0
+    while k < K:
+        if bounds[k] is not None:
+            k += 1
+            continue
+        j = k
+        while j < K and bounds[j] is None:
+            j += 1
+        left = bounds[k - 1][1] if k > 0 else 0.0
+        right = bounds[j][0] if j < K else total
+        seg = w[k:j + 1]
+        acc = left
+        for n in range(k, j):
+            acc += (right - left) * w[n] / sum(seg)
+            bounds[n] = (acc, acc)
+        k = j
+    out = []
+    prev = 0.0
+    for n in range(len(spans)):
+        end = bounds[n][0] if n < K else total
+        out.append([prev, max(end, prev + 0.3)])
+        prev = bounds[n][1] if n < K else total
+    return out
 
 
 def main():
@@ -94,6 +138,8 @@ def main():
     ap.add_argument("--total", type=float, help="measured audio length in seconds; rescales timing")
     ap.add_argument("--gap", type=float, default=0.3, help="pause between voiceover lines (s)")
     ap.add_argument("--audio", help="recorded voiceover (mp3/wav): sets --total from it and snaps caption breaks to real pauses (needs ffmpeg)")
+    ap.add_argument("--noise", default="-35dB", help="silence threshold for --audio")
+    ap.add_argument("--min-pause", type=float, default=0.12, help="shortest pause (s) for --audio")
     ap.add_argument("--max-words", type=int, default=7)
     ap.add_argument("--min-dur", type=float, default=0.8)
     a = ap.parse_args()
@@ -119,7 +165,15 @@ def main():
         for i, p in enumerate(parts):
             caps.append((p, i == len(parts) - 1))
 
-    durs = [max(a.min_dur, len(p) / a.wps) for p, _ in caps]
+    # duration estimate: characters (Arabic word length varies a lot), converted to word-seconds
+    def spoken_len(s):
+        # digits and % are written short but spoken long ("72" = "اثنين وسبعين")
+        s = re.sub(r"[^\w%]", "", s)
+        return len(re.sub(r"[\d%]", "", s)) + 5 * len(re.findall(r"\d", s)) + 5 * s.count("%")
+
+    chars = [spoken_len("".join(p)) for p, _ in caps]
+    cpw = sum(chars) / max(1, sum(len(p) for p, _ in caps))
+    durs = [max(a.min_dur, c / cpw / a.wps) for c in chars]
     gaps = [a.gap if last else 0.0 for _, last in caps]
     gaps[-1] = 0.0
     est = sum(durs) + sum(gaps)
@@ -131,7 +185,7 @@ def main():
         spans.append([t, t + d * scale])
         t = spans[-1][1] + g * scale
     if a.audio:
-        spans = snap_to_pauses(spans, detect_pauses(a.audio), t)
+        spans = snap_to_pauses(spans, detect_pauses(a.audio, a.noise, a.min_pause), a.total, weights=chars)
         t = spans[-1][1]
     out = []
     for i, ((p, _), (start, end)) in enumerate(zip(caps, spans), 1):

@@ -1,0 +1,12 @@
+[
+ {"image": "visuals/s01-hook.png", "start": 0.0},
+ {"image": "visuals/s02-72.png", "start": 3.43},
+ {"image": "visuals/s03-divide.png", "start": 5.65},
+ {"image": "visuals/s04-example.png", "start": 9.11},
+ {"image": "visuals/s05-double.png", "start": 12.71},
+ {"image": "visuals/s06-hidden.png", "start": 14.59},
+ {"image": "visuals/s07-100.png", "start": 18.94},
+ {"image": "visuals/s08-payfirst.png", "start": 22.50},
+ {"image": "visuals/s09-10pct.png", "start": 25.21},
+ {"image": "visuals/s10-quote.png", "start": 28.91}
+]

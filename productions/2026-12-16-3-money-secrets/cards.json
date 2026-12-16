@@ -1,0 +1,100 @@
+[
+ {
+  "file": "s01-hook.png",
+  "type": "hook",
+  "text": "3 أسرار عن",
+  "gold": "المصاري",
+  "coin": "$",
+  "slash": false
+ },
+ {
+  "file": "s02-72.png",
+  "type": "big",
+  "value": "72",
+  "label": "السر 1: قاعدة الـ 72",
+  "step": 1,
+  "steps": 3
+ },
+ {
+  "file": "s03-divide.png",
+  "type": "big",
+  "value": "72 ÷ %",
+  "label": "اقسم على نسبة الربح",
+  "step": 1,
+  "steps": 3
+ },
+ {
+  "file": "s04-example.png",
+  "type": "big",
+  "value": "72 ÷ 8 = 9",
+  "label": "ربح 8% بالسنة",
+  "step": 1,
+  "steps": 3
+ },
+ {
+  "file": "s05-double.png",
+  "type": "bars",
+  "a": [
+   "اليوم",
+   1000,
+   "1,000"
+  ],
+  "b": [
+   "بعد 9 سنين",
+   2000,
+   "2,000"
+  ],
+  "badge": "×2",
+  "step": 1,
+  "steps": 3
+ },
+ {
+  "file": "s06-hidden.png",
+  "type": "big",
+  "value": "02",
+  "label": "المصاري المخبّاية بتخسر",
+  "step": 2,
+  "steps": 3
+ },
+ {
+  "file": "s07-100.png",
+  "type": "big",
+  "value": "$100",
+  "label": "بالدرج… بتشتري أقل",
+  "step": 2,
+  "steps": 3
+ },
+ {
+  "file": "s08-payfirst.png",
+  "type": "big",
+  "value": "03",
+  "label": "ادفع لحالك أول",
+  "step": 3,
+  "steps": 3
+ },
+ {
+  "file": "s09-10pct.png",
+  "type": "big",
+  "value": "10%",
+  "label": "من الراتب… على جنب",
+  "step": 3,
+  "steps": 3
+ },
+ {
+  "file": "s10-quote.png",
+  "type": "quote",
+  "lines": [
+   "مش المهم قديش بتعمل…",
+   "المهم قديش بتخلّي"
+  ],
+  "step": 3,
+  "steps": 3
+ },
+ {
+  "file": "thumbnail.png",
+  "type": "thumb_num",
+  "value": "72",
+  "text": "سر المصاري",
+  "sub": "قاعدة ما حدا علّمك ياها"
+ }
+]

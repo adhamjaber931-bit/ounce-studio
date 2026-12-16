@@ -48,6 +48,15 @@ description: "Full Ounce | أونصة video production from one topic: sourced r
 - [ ] موافقة النشر النهائية ← لا نشر قبل هذا
 ```
 
+## تركيب الفيديو (مجاني، داخل السحابة)
+عند توفر تسجيل صوتي (من أدهم أو من vidIQ):
+1. الصوت: قصّ أي صمت > 0.6 ث (خصوصاً بعد الـ Hook)، ثم `loudnorm=I=-14:TP=-1.5` إلى `work/voice.wav`.
+2. الترجمة: `make_srt.py 05-voiceover.txt -o 07-subtitles.srt --audio work/voice.wav --max-words 5` (للتسجيل المشدود أضف `--gap 0.15`). النص يجب أن يطابق التسجيل حرفياً.
+3. البطاقات: `../visual-storyboard/scripts/make_cards.py cards.json -o visuals`.
+4. `scenes.json` (صورة + وقت بداية من بداية سطر الترجمة) ثم:
+   `python3 scripts/make_short.py scenes.json --audio work/voice.wav --srt 07-subtitles.srt -o <name>.mp4 --hits 0,<بداية كل قسم>`
+5. افحص إطارات (0.3 ث وكل قسم) قبل التسليم: لا تداخل بين الترجمة ونص البطاقة، واتجاه عربي صحيح.
+
 ## التسليم
 ملخص قصير في المحادثة: الزاوية، أفضل Hook، المدة، عدد المصادر، أي ادعاء ضعيف حُذف، مسار المجلد.
 **لا نشر ولا رفع ولا توليد مدفوع.** اختم بـ: **ننشره ولا نغيّر؟**

@@ -10,6 +10,9 @@ bottom progress bar, and one of these layouts:
   {"type": "timeline", "from": "1933", "to": "1974", "label": "41 سنة بلا ذهب"}
   {"type": "choice",   "text": "يتكرر اليوم؟", "options": ["نعم", "لا"]}
   {"type": "thumb",    "text": "ممنوع!", "stamp": "1933"}
+  {"type": "quote",    "lines": ["سطر أبيض", "السطر الأخير بالذهبي"]}
+  {"type": "thumb_num", "value": "72", "text": "سر المصاري", "sub": "..."}
+  hook extras: "coin": "$" (coin label), "slash": false (no red line)
 Common keys: "file", "step" (e.g. 3), "steps" (8), "size" ([1080,1920]).
 
 Usage: make_cards.py cards.json -o out_dir
@@ -66,10 +69,10 @@ def chrome(img, d, w, h, step, steps):
             d.rounded_rectangle([a, y, a + seg - 8, y + 10], 5, fill=GOLD if i < step else GREY)
 
 
-def coin(d, cx, cy, r):
+def coin(d, cx, cy, r, label="$20"):
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill="#A8841E", outline=GOLD_L, width=max(4, r // 18))
     d.ellipse([cx - r * 0.8, cy - r * 0.8, cx + r * 0.8, cy + r * 0.8], outline=GOLD_L, width=max(2, r // 30))
-    text(d, (cx, cy), "$20", int(r * 0.55), "#5A4410")
+    text(d, (cx, cy), label, int(r * 0.55), "#5A4410")
 
 
 def render(c, out):
@@ -78,8 +81,9 @@ def render(c, out):
     d = ImageDraw.Draw(img)
     t = c["type"]
     if t == "hook":
-        coin(d, w * 0.5, h * 0.33, int(w * 0.2))
-        d.line([w * 0.22, h * 0.43, w * 0.78, h * 0.23], fill=RED, width=22)
+        coin(d, w * 0.5, h * 0.33, int(w * 0.2), c.get("coin", "$20"))
+        if c.get("slash", True):
+            d.line([w * 0.22, h * 0.43, w * 0.78, h * 0.23], fill=RED, width=22)
         s = c["text"]
         size = fit(d, s, w * 0.86, int(w * 0.13))
         text(d, (w / 2, h * 0.56), s, size, WHITE)
@@ -127,6 +131,18 @@ def render(c, out):
         d.rounded_rectangle([w * 0.55, h * 0.55, w * 0.92, h * 0.63], 12, outline=RED, width=10)
         text(d, (w * 0.735, h * 0.59), c.get("stamp", ""), int(w * 0.08), RED)
         text(d, (w / 2, h * 0.76), c["text"], fit(d, c["text"], w * 0.9, int(w * 0.2)), GOLD_L)
+    elif t == "quote":
+        lines = c["lines"]
+        for n, s in enumerate(lines):
+            col = GOLD if n == len(lines) - 1 else WHITE
+            text(d, (w / 2, h * (0.40 + 0.11 * n)), s, fit(d, s, w * 0.86, int(w * 0.09)), col)
+        d.line([w * 0.35, h * 0.33, w * 0.65, h * 0.33], fill=GOLD, width=6)
+    elif t == "thumb_num":
+        coin(d, w * 0.5, h * 0.36, int(w * 0.34), "")
+        text(d, (w / 2, h * 0.36), c["value"], int(w * 0.36), "#3B2C08")
+        text(d, (w / 2, h * 0.66), c["text"], fit(d, c["text"], w * 0.9, int(w * 0.16)), GOLD_L)
+        if c.get("sub"):
+            text(d, (w / 2, h * 0.75), c["sub"], int(w * 0.07), WHITE)
     else:
         raise SystemExit(f"unknown card type: {t}")
     chrome(img, d, w, h, c.get("step"), c.get("steps", 8))
