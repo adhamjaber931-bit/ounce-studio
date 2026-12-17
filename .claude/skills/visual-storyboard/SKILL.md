@@ -1,6 +1,6 @@
 ---
 name: visual-storyboard
-description: "Create the visual plan for an Ounce | أونصة video: per-scene shot description, on-screen text, motion, archive/stock search terms with license notes, and ready-to-paste AI image/video prompts (English) in the channel's black-and-gold style, for 9:16 Shorts or 16:9 long-form. Also the thumbnail concept. Use for «خطة بصرية»، «ستوري بورد»، «برومبت صور»، «ما الصور اللي أحتاجها»، «فكرة الصورة المصغرة»."
+description: "Create the visual plan for an Ounce | أونصة video: per-scene shot description, on-screen text, motion, archive/stock search terms with license notes, and ready-to-paste AI image/video prompts (English) in the channel's simple 2D cartoon style (never photoreal/cinematic), for 9:16 Shorts or 16:9 long-form. Also the thumbnail concept. Use for «خطة بصرية»، «ستوري بورد»، «برومبت صور»، «ما الصور اللي أحتاجها»، «فكرة الصورة المصغرة»."
 ---
 
 # Visual Storyboard — الخطة البصرية
@@ -33,12 +33,13 @@ description: "Create the visual plan for an Ounce | أونصة video: per-scene 
 - نص الشاشة: "..." (≤ 5 كلمات)
 - المصدر المقترح: أرشيف | مخزون | رسم بياني | AI
 - كلمات بحث أرشيف/مخزون: "..."  — ملاحظة ترخيص: ...
-- Prompt صورة (EN): <subject>, <setting>, <era>, cinematic documentary lighting, deep black background with warm gold highlights, high detail, 9:16 vertical, no text, no logos, no real person likeness
-- Prompt فيديو (EN، اختياري): <camera move> + <subject action>, 4s, ...
+- Prompt صورة (EN): simple 2D flat cartoon illustration, <subject>, <setting>, the channel's recurring bearded cartoon character in a hoodie when a person is needed, clean bold outlines, flat colors with gold accents, plain background, 9:16 vertical, no text, no logos, no real person likeness
+- Prompt فيديو (EN، اختياري): simple 2D cartoon animation, <subject action>, flat colors, 4s, ...
 ```
 ثم:
 - **قائمة المرئيات المطلوبة** (جدول: المشهد | النوع | المصدر | الحالة ☐).
 - **الصورة المصغرة (`09-thumbnail.md`)**: فكرة واحدة مركزية، ≤ 3 عناصر، ≤ 3 كلمات لا تكرر العنوان، تباين عالٍ، 3 بدائل A/B. للتحقق الآلي يوجد `yt-thumbnail` (thumblint.py).
 
 ## ملاحظة تنفيذ
+**الأسلوب إلزامي: رسم كرتوني بسيط 2D.** ممنوع اقتراح أو توليد مشاهد سينمائية/واقعية/3D أو مخزون واقعي كأسلوب رئيسي (قرار أدهم 2026-12-17، انظر CHANNEL_PROFILE §5).
 توليد الصور/الفيديو فعلياً يتم فقط بطلب صريح من أدهم وبعد عرض السعر إن كانت الخدمة مدفوعة (مثل vidIQ). هذه المهارة تكتب الخطة والـ Prompts فقط.
